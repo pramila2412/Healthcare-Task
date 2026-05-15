@@ -1,0 +1,411 @@
+{
+  "doctor": {
+    "name": "Dr. Pramila",
+    "specialization": "Senior Cardiologist",
+    "avatar": "https://ui-avatars.com/api/?name=Pramila&background=14b8a6&color=fff&bold=true",
+    "todayAppointmentsCount": 12
+  },
+  "analytics": {
+    "totalPatients": 324,
+    "patientsTrend": "+12.5%",
+    "todayAppointments": 12,
+    "appointmentsTrend": "+5.2%",
+    "pendingReports": 8,
+    "reportsTrend": "-2",
+    "criticalAlerts": 2,
+    "alertsTrend": "+1",
+    "onlineConsultations": 5,
+    "consultationsTrend": "+15%",
+    "prescriptionRequests": 7,
+    "prescriptionsTrend": "+3"
+  },
+  "patientGrowth": [
+    { "name": "Jan", "patients": 210 },
+    { "name": "Feb", "patients": 240 },
+    { "name": "Mar", "patients": 280 },
+    { "name": "Apr", "patients": 260 },
+    { "name": "May", "patients": 300 },
+    { "name": "Jun", "patients": 315 },
+    { "name": "Jul", "patients": 324 }
+  ],
+  "appointmentAnalytics": [
+    { "name": "Mon", "count": 10 },
+    { "name": "Tue", "count": 14 },
+    { "name": "Wed", "count": 8 },
+    { "name": "Thu", "count": 12 },
+    { "name": "Fri", "count": 15 },
+    { "name": "Sat", "count": 9 },
+    { "name": "Sun", "count": 4 }
+  ],
+  "ageDistribution": [
+    { "name": "Children", "value": 45 },
+    { "name": "Adults", "value": 180 },
+    { "name": "Senior Citizens", "value": 99 }
+  ],
+  "consultationModes": [
+    { "name": "Video Consultations", "value": 45 },
+    { "name": "Audio Calls", "value": 25 },
+    { "name": "In-person Visits", "value": 30 }
+  ],
+  "weeklyConsultations": [
+    { "week": "Week 1", "consultations": 42, "followUps": 12 },
+    { "week": "Week 2", "consultations": 38, "followUps": 15 },
+    { "week": "Week 3", "consultations": 45, "followUps": 10 },
+    { "week": "Week 4", "consultations": 50, "followUps": 18 }
+  ],
+  "upcomingAppointments": [
+    {
+      "id": "A001",
+      "patientName": "John Doe",
+      "time": "10:30 AM",
+      "type": "Video",
+      "meetLink": "https://meet.google.com/abc-defg-hij",
+      "phone": "+91 98765 43210"
+    },
+    {
+      "id": "A002",
+      "patientName": "Sarah Smith",
+      "time": "11:15 AM",
+      "type": "In-Person",
+      "phone": "+91 87654 32109"
+    },
+    {
+      "id": "A003",
+      "patientName": "Michael Ross",
+      "time": "12:00 PM",
+      "type": "Audio",
+      "phone": "+91 76543 21098"
+    },
+    {
+      "id": "A004",
+      "patientName": "Emma Watson",
+      "time": "02:30 PM",
+      "type": "Video",
+      "meetLink": "https://meet.google.com/xyz-uvwx-yz",
+      "phone": "+91 65432 10987"
+    }
+  ],
+  "recentPatients": [
+    {
+      "id": "P101",
+      "name": "Ravi Kumar",
+      "lastConsultation": "2026-05-10",
+      "condition": "High sugar level detected",
+      "status": "Critical"
+    },
+    {
+      "id": "P102",
+      "name": "Anita Desai",
+      "lastConsultation": "2026-05-08",
+      "condition": "Post-op recovery",
+      "status": "Stable"
+    },
+    {
+      "id": "P103",
+      "name": "Vijay Singh",
+      "lastConsultation": "2026-05-07",
+      "condition": "Chest pain follow-up",
+      "status": "In Treatment"
+    }
+  ],
+  "criticalAlerts": [
+    {
+      "id": "AL01",
+      "patient": "Ravi Kumar",
+      "type": "High BP",
+      "message": "High sugar level detected (320 mg/dL)",
+      "time": "5 mins ago",
+      "level": "critical"
+    },
+    {
+      "id": "AL02",
+      "patient": "Emergency Dept",
+      "type": "Emergency",
+      "message": "New emergency admission in Ward 4",
+      "time": "20 mins ago",
+      "level": "critical"
+    },
+    {
+      "id": "AL03",
+      "patient": "Suresh Raina",
+      "type": "Lab Result",
+      "message": "Abnormal liver function test results",
+      "time": "1 hour ago",
+      "level": "warning"
+    }
+  ],
+  "aiInsights": [
+    {
+      "title": "Diabetes Risk Prediction",
+      "value": "78%",
+      "description": "Based on recent glucose trends and family history.",
+      "level": "critical"
+    },
+    {
+      "title": "Heart Risk",
+      "value": "Low",
+      "description": "Cardiovascular metrics are within optimal range.",
+      "level": "positive"
+    },
+    {
+      "title": "Recovery Progress",
+      "value": "Ahead",
+      "description": "Patient mobility is improving faster than projected.",
+      "level": "positive"
+    },
+    {
+      "title": "AI Recommended Follow-ups",
+      "value": "4 Cases",
+      "description": "Identify patients needing proactive consultation.",
+      "level": "info"
+    }
+  ],
+  "notifications": [
+    {
+      "id": "N1",
+      "title": "New Appointment",
+      "message": "New appointment booked by Sarah Johnson for tomorrow.",
+      "time": "10 mins ago",
+      "read": false
+    },
+    {
+      "id": "N2",
+      "title": "Lab Report Uploaded",
+      "message": "Lab report for Patient Vijay Singh is now available.",
+      "time": "1 hour ago",
+      "read": false
+    },
+    {
+      "id": "N3",
+      "title": "Payment Completed",
+      "message": "Consultation fee for ID #A003 has been received.",
+      "time": "3 hours ago",
+      "read": true
+    },
+    {
+      "id": "N4",
+      "title": "Emergency Alert",
+      "message": "Emergency alert triggered in Cardiology Wing.",
+      "time": "5 hours ago",
+      "read": true
+    }
+  ],
+  "telemedicineSessions": [
+    {
+      "id": "TM001",
+      "patientName": "John Doe",
+      "type": "Video",
+      "scheduledTime": "10:30 AM",
+      "date": "2026-05-14",
+      "duration": "30 min",
+      "status": "Waiting",
+      "reason": "Follow-up on cardiac evaluation",
+      "vitals": { "bp": "130/85", "pulse": "78 bpm", "temp": "98.4°F" }
+    },
+    {
+      "id": "TM002",
+      "patientName": "Emma Watson",
+      "type": "Video",
+      "scheduledTime": "11:00 AM",
+      "date": "2026-05-14",
+      "duration": "20 min",
+      "status": "In Progress",
+      "reason": "Chest pain assessment",
+      "vitals": { "bp": "120/80", "pulse": "72 bpm", "temp": "98.6°F" }
+    },
+    {
+      "id": "TM003",
+      "patientName": "Ravi Kumar",
+      "type": "Audio",
+      "scheduledTime": "12:15 PM",
+      "date": "2026-05-14",
+      "duration": "15 min",
+      "status": "Scheduled",
+      "reason": "Diabetes management review",
+      "vitals": { "bp": "145/92", "pulse": "82 bpm", "temp": "98.2°F" }
+    },
+    {
+      "id": "TM004",
+      "patientName": "Anita Desai",
+      "type": "Video",
+      "scheduledTime": "02:00 PM",
+      "date": "2026-05-14",
+      "duration": "30 min",
+      "status": "Scheduled",
+      "reason": "Post-operative recovery check",
+      "vitals": { "bp": "118/76", "pulse": "68 bpm", "temp": "98.8°F" }
+    },
+    {
+      "id": "TM005",
+      "patientName": "Sarah Smith",
+      "type": "Video",
+      "scheduledTime": "09:00 AM",
+      "date": "2026-05-13",
+      "duration": "25 min",
+      "status": "Completed",
+      "reason": "Annual health review",
+      "vitals": { "bp": "122/78", "pulse": "70 bpm", "temp": "98.5°F" }
+    },
+    {
+      "id": "TM006",
+      "patientName": "Michael Ross",
+      "type": "Audio",
+      "scheduledTime": "03:30 PM",
+      "date": "2026-05-13",
+      "duration": "15 min",
+      "status": "Completed",
+      "reason": "Medication side effects discussion",
+      "vitals": { "bp": "135/88", "pulse": "76 bpm", "temp": "98.3°F" }
+    }
+  ],
+  "prescriptions": [
+    {
+      "id": "RX001",
+      "patientName": "Ravi Kumar",
+      "date": "2026-05-14",
+      "diagnosis": "Type 2 Diabetes Mellitus",
+      "status": "Active",
+      "medications": [
+        { "name": "Metformin 500mg", "dosage": "Twice daily", "duration": "90 days" },
+        { "name": "Glimepiride 1mg", "dosage": "Once daily (morning)", "duration": "90 days" }
+      ],
+      "notes": "Monitor fasting glucose weekly. Avoid sugary foods."
+    },
+    {
+      "id": "RX002",
+      "patientName": "Anita Desai",
+      "date": "2026-05-12",
+      "diagnosis": "Post-surgical recovery — Appendectomy",
+      "status": "Active",
+      "medications": [
+        { "name": "Amoxicillin 500mg", "dosage": "Three times daily", "duration": "7 days" },
+        { "name": "Ibuprofen 400mg", "dosage": "As needed (max 3/day)", "duration": "5 days" },
+        { "name": "Pantoprazole 40mg", "dosage": "Once daily (before breakfast)", "duration": "14 days" }
+      ],
+      "notes": "Rest advised for 2 weeks. Follow-up wound check on May 20."
+    },
+    {
+      "id": "RX003",
+      "patientName": "Vijay Singh",
+      "date": "2026-05-10",
+      "diagnosis": "Unstable Angina",
+      "status": "Active",
+      "medications": [
+        { "name": "Aspirin 75mg", "dosage": "Once daily", "duration": "Ongoing" },
+        { "name": "Atorvastatin 20mg", "dosage": "Once daily (night)", "duration": "Ongoing" },
+        { "name": "Nitroglycerin SL", "dosage": "As needed for chest pain", "duration": "PRN" }
+      ],
+      "notes": "Stress test scheduled. Avoid heavy exertion."
+    },
+    {
+      "id": "RX004",
+      "patientName": "John Doe",
+      "date": "2026-05-08",
+      "diagnosis": "Hypertension Grade I",
+      "status": "Completed",
+      "medications": [
+        { "name": "Amlodipine 5mg", "dosage": "Once daily", "duration": "30 days" }
+      ],
+      "notes": "BP well controlled. Continue lifestyle modifications."
+    },
+    {
+      "id": "RX005",
+      "patientName": "Emma Watson",
+      "date": "2026-05-05",
+      "diagnosis": "Mild Anxiety Disorder",
+      "status": "Completed",
+      "medications": [
+        { "name": "Escitalopram 10mg", "dosage": "Once daily (morning)", "duration": "60 days" },
+        { "name": "Alprazolam 0.25mg", "dosage": "As needed (max 1/day)", "duration": "14 days" }
+      ],
+      "notes": "Therapy sessions recommended alongside medication."
+    }
+  ],
+  "labReports": [
+    {
+      "id": "LR001",
+      "patientName": "Ravi Kumar",
+      "testName": "Complete Blood Count (CBC)",
+      "date": "2026-05-14",
+      "status": "Ready",
+      "category": "Hematology",
+      "results": [
+        { "parameter": "Hemoglobin", "value": "13.2 g/dL", "range": "13.0–17.0", "flag": "normal" },
+        { "parameter": "WBC Count", "value": "11,200 /μL", "range": "4,500–11,000", "flag": "high" },
+        { "parameter": "Platelet Count", "value": "2,50,000 /μL", "range": "1,50,000–4,00,000", "flag": "normal" }
+      ],
+      "summary": "Slightly elevated WBC — may indicate mild infection."
+    },
+    {
+      "id": "LR002",
+      "patientName": "Vijay Singh",
+      "testName": "Liver Function Test (LFT)",
+      "date": "2026-05-13",
+      "status": "Ready",
+      "category": "Biochemistry",
+      "results": [
+        { "parameter": "ALT (SGPT)", "value": "68 U/L", "range": "7–56", "flag": "high" },
+        { "parameter": "AST (SGOT)", "value": "72 U/L", "range": "10–40", "flag": "high" },
+        { "parameter": "Bilirubin Total", "value": "1.0 mg/dL", "range": "0.1–1.2", "flag": "normal" },
+        { "parameter": "Albumin", "value": "3.8 g/dL", "range": "3.5–5.5", "flag": "normal" }
+      ],
+      "summary": "Elevated liver enzymes — medication-related hepatotoxicity suspected."
+    },
+    {
+      "id": "LR003",
+      "patientName": "Anita Desai",
+      "testName": "Post-Op Panel",
+      "date": "2026-05-12",
+      "status": "Reviewed",
+      "category": "Surgical",
+      "results": [
+        { "parameter": "CRP", "value": "4.2 mg/L", "range": "0–5", "flag": "normal" },
+        { "parameter": "ESR", "value": "18 mm/hr", "range": "0–20", "flag": "normal" },
+        { "parameter": "Blood Glucose", "value": "102 mg/dL", "range": "70–110", "flag": "normal" }
+      ],
+      "summary": "All post-op markers within normal limits. Recovery on track."
+    },
+    {
+      "id": "LR004",
+      "patientName": "John Doe",
+      "testName": "Lipid Profile",
+      "date": "2026-05-10",
+      "status": "Reviewed",
+      "category": "Biochemistry",
+      "results": [
+        { "parameter": "Total Cholesterol", "value": "210 mg/dL", "range": "<200", "flag": "high" },
+        { "parameter": "LDL", "value": "140 mg/dL", "range": "<130", "flag": "high" },
+        { "parameter": "HDL", "value": "48 mg/dL", "range": ">40", "flag": "normal" },
+        { "parameter": "Triglycerides", "value": "165 mg/dL", "range": "<150", "flag": "high" }
+      ],
+      "summary": "Borderline high cholesterol. Dietary intervention recommended."
+    },
+    {
+      "id": "LR005",
+      "patientName": "Emma Watson",
+      "testName": "Thyroid Profile",
+      "date": "2026-05-08",
+      "status": "Reviewed",
+      "category": "Endocrinology",
+      "results": [
+        { "parameter": "TSH", "value": "3.2 mIU/L", "range": "0.4–4.0", "flag": "normal" },
+        { "parameter": "Free T4", "value": "1.1 ng/dL", "range": "0.8–1.8", "flag": "normal" },
+        { "parameter": "Free T3", "value": "3.0 pg/mL", "range": "2.3–4.2", "flag": "normal" }
+      ],
+      "summary": "Thyroid function within normal range. No intervention needed."
+    },
+    {
+      "id": "LR006",
+      "patientName": "Ravi Kumar",
+      "testName": "HbA1c",
+      "date": "2026-05-14",
+      "status": "Pending",
+      "category": "Endocrinology",
+      "results": [],
+      "summary": "Awaiting lab processing."
+    }
+  ],
+  "patients": [],
+  "doctors": [],
+  "reports": []
+}
