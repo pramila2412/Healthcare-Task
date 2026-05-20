@@ -1,0 +1,486 @@
+// =========================================
+// Login Page Styles
+// =========================================
+
+$brand-orange: #f97316;
+$brand-orange-dark: #ea580c;
+$deep-blue: #0B3C5D;
+$deep-blue-light: #164e77;
+$text-dark: #333333;
+$text-muted: #6b7280;
+$border-color: #e5e7eb;
+$error-red: #ef4444;
+$success-green: #22c55e;
+$bg-warm: #FFF9F0;
+
+.login-page {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, $deep-blue 0%, #062639 50%, $deep-blue-light 100%);
+  overflow: hidden;
+  padding: 1rem;
+
+  // Animated background shapes
+  &__bg {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  &__bg-shape {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.06;
+    background: $brand-orange;
+
+    &--1 {
+      width: 600px;
+      height: 600px;
+      top: -200px;
+      right: -100px;
+      animation: float 20s ease-in-out infinite;
+    }
+    &--2 {
+      width: 400px;
+      height: 400px;
+      bottom: -150px;
+      left: -100px;
+      animation: float 25s ease-in-out infinite reverse;
+    }
+    &--3 {
+      width: 300px;
+      height: 300px;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      animation: float 15s ease-in-out infinite;
+    }
+  }
+
+  // Container
+  &__container {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    width: 100%;
+    max-width: 1000px;
+    min-height: 600px;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 25px 80px rgba(0, 0, 0, 0.4);
+    animation: scaleIn 0.5s ease-out;
+  }
+
+  // Left Branding Panel
+  &__branding {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    width: 45%;
+    padding: 3rem;
+    background: linear-gradient(160deg, $deep-blue 0%, #072d47 100%);
+    color: white;
+    position: relative;
+    overflow: hidden;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 100%;
+      height: 200%;
+      background: radial-gradient(circle, rgba($brand-orange, 0.08) 0%, transparent 70%);
+    }
+
+    @media (min-width: 768px) {
+      display: flex;
+    }
+  }
+
+  &__branding-content {
+    position: relative;
+    z-index: 1;
+  }
+
+  &__branding-title {
+    font-size: 1.85rem;
+    font-weight: 800;
+    line-height: 1.2;
+    margin-top: 2rem;
+    letter-spacing: -0.02em;
+  }
+
+  &__branding-subtitle {
+    font-size: 0.875rem;
+    color: rgba(white, 0.7);
+    margin-top: 1rem;
+    line-height: 1.6;
+  }
+
+  &__branding-features {
+    margin-top: 2.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  &__feature {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: rgba(white, 0.85);
+  }
+
+  &__feature-icon {
+    font-size: 1.1rem;
+  }
+
+  // Logo
+  &__logo {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  &__logo-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: $brand-orange;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &--small {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+    }
+  }
+
+  &__logo-text {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: white;
+    letter-spacing: -0.02em;
+
+    &--small {
+      font-size: 1.15rem;
+      color: $brand-orange;
+    }
+  }
+
+  // Mobile Logo
+  &__mobile-logo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+
+    @media (min-width: 768px) {
+      display: none;
+    }
+  }
+
+  // Right Form Panel
+  &__form-panel {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: white;
+    padding: 2rem;
+
+    @media (min-width: 768px) {
+      padding: 3rem;
+    }
+  }
+
+  &__form-wrapper {
+    width: 100%;
+    max-width: 400px;
+  }
+
+  &__form-header {
+    margin-bottom: 1.5rem;
+  }
+
+  &__form-title {
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: $text-dark;
+    letter-spacing: -0.02em;
+  }
+
+  &__form-subtitle {
+    font-size: 0.85rem;
+    color: $text-muted;
+    margin-top: 0.35rem;
+  }
+
+  // Error Alert
+  &__error {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    background: rgba($error-red, 0.08);
+    border: 1px solid rgba($error-red, 0.2);
+    border-radius: 10px;
+    color: $error-red;
+    font-size: 0.8rem;
+    font-weight: 500;
+    margin-bottom: 1rem;
+    animation: slideDown 0.3s ease-out;
+  }
+
+  // Demo Info
+  &__info {
+    padding: 0.75rem 1rem;
+    background: rgba($brand-orange, 0.06);
+    border: 1px solid rgba($brand-orange, 0.15);
+    border-radius: 10px;
+    margin-bottom: 1.25rem;
+  }
+
+  &__info-title {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: $brand-orange;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.25rem;
+  }
+
+  &__info-text {
+    font-size: 0.78rem;
+    color: $text-muted;
+    line-height: 1.6;
+
+    strong {
+      color: $text-dark;
+      font-weight: 600;
+    }
+  }
+
+  // Form
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+
+  // Field
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  &__label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: $text-dark;
+  }
+
+  &__input-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1.5px solid $border-color;
+    border-radius: 10px;
+    padding: 0 0.85rem;
+    background: #fafafa;
+    transition: all 0.2s ease;
+    height: 48px;
+
+    &:focus-within {
+      border-color: $brand-orange;
+      background: white;
+      box-shadow: 0 0 0 3px rgba($brand-orange, 0.1);
+    }
+
+    &--error {
+      border-color: $error-red;
+      background: rgba($error-red, 0.02);
+
+      &:focus-within {
+        box-shadow: 0 0 0 3px rgba($error-red, 0.1);
+        border-color: $error-red;
+      }
+    }
+
+    &--valid {
+      border-color: $success-green;
+
+      &:focus-within {
+        box-shadow: 0 0 0 3px rgba($success-green, 0.1);
+        border-color: $success-green;
+      }
+    }
+  }
+
+  &__input-icon {
+    width: 16px;
+    height: 16px;
+    color: $text-muted;
+    flex-shrink: 0;
+  }
+
+  &__input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 0.875rem;
+    color: $text-dark;
+    font-family: 'Inter', system-ui, sans-serif;
+    height: 100%;
+
+    &::placeholder {
+      color: #9ca3af;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+
+  &__password-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.25rem;
+    color: $text-muted;
+    background: none;
+    border: none;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: color 0.2s;
+
+    &:hover {
+      color: $text-dark;
+    }
+  }
+
+  &__field-error {
+    font-size: 0.72rem;
+    color: $error-red;
+    font-weight: 500;
+    padding-left: 0.15rem;
+    animation: slideDown 0.2s ease-out;
+  }
+
+  // Options Row
+  &__options {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  &__checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    cursor: pointer;
+  }
+
+  &__checkbox {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    accent-color: $brand-orange;
+    cursor: pointer;
+  }
+
+  &__checkbox-text {
+    font-size: 0.8rem;
+    color: $text-muted;
+    font-weight: 500;
+  }
+
+  &__forgot-link {
+    font-size: 0.8rem;
+    color: $brand-orange;
+    font-weight: 600;
+    background: none;
+    border: none;
+    cursor: pointer;
+    transition: color 0.2s;
+
+    &:hover {
+      color: $brand-orange-dark;
+      text-decoration: underline;
+    }
+  }
+
+  // Submit Button
+  &__submit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    height: 48px;
+    border: none;
+    border-radius: 10px;
+    background: $brand-orange;
+    color: white;
+    font-size: 0.9rem;
+    font-weight: 700;
+    font-family: 'Inter', system-ui, sans-serif;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-top: 0.25rem;
+
+    &:hover:not(:disabled) {
+      background: $brand-orange-dark;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba($brand-orange, 0.35);
+    }
+
+    &:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+
+  // Footer
+  &__footer-text {
+    text-align: center;
+    font-size: 0.7rem;
+    color: #9ca3af;
+    margin-top: 1.5rem;
+    font-weight: 500;
+  }
+}
+
+// Animations
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-30px) rotate(5deg); }
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}

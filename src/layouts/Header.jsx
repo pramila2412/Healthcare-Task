@@ -1,6 +1,9 @@
-import { Bell, Search, Menu, LogOut, X } from "lucide-react";
+import { Bell, Search, Menu, LogOut, X, User, ChevronDown } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useSelector, useDispatch } from "react-redux";
+import { logout } from "../store/auth/authSlice";
+import { clearUserProfile } from "../store/user/userSlice";
 import { Modal } from "../components/ui/Modal";
 import dummyData from "../data/dummy.json";
 
@@ -12,6 +15,8 @@ const searchableItems = [
   { label: "Lab Reports", path: "/lab-reports", category: "Pages" },
   { label: "Analytics", path: "/analytics", category: "Pages" },
   { label: "Reports", path: "/reports", category: "Pages" },
+  { label: "Performance", path: "/performance", category: "Pages" },
+  { label: "Earnings", path: "/earnings", category: "Pages" },
   ...dummyData.recentPatients.map((p) => ({
     label: p.name,
     path: "/patients",
@@ -30,11 +35,35 @@ export function Header({ onMenuClick }) {
   const [notifOpen, setNotifOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [profileOpen, setProfileOpen] = useState(false);
   const searchInputRef = useRef(null);
   const desktopSearchRef = useRef(null);
+  const profileRef = useRef(null);
   const navigate = useNavigate();
-  const { doctor, notifications } = dummyData;
+  const dispatch = useDispatch();
+
+  // Get logged-in user from Redux store
+  const authUser = useSelector((state) => state.auth.user);
+  const userProfile = useSelector((state) => state.user.profile);
+  const { notifications } = dummyData;
   const unreadCount = notifications.filter((n) => !n.read).length;
+
+  // Use API profile if available, fallback to auth user
+  const displayUser = userProfile || authUser;
+  const userName = displayUser?.name || "Doctor";
+  const userEmail = displayUser?.email || "";
+  const userCompany = displayUser?.company?.name || "Healthcare Professional";
+
+  // Close profile dropdown on outside click
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (profileRef.current && !profileRef.current.contains(e.target)) {
+        setProfileOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const filteredResults = searchQuery.trim()
     ? searchableItems.filter(
@@ -67,6 +96,12 @@ export function Header({ onMenuClick }) {
 
   const handleDesktopFocus = () => {
     setSearchOpen(true);
+  };
+
+  const handleLogout = () => {
+    dispatch(logout());
+    dispatch(clearUserProfile());
+    navigate("/login", { replace: true });
   };
 
   return (
@@ -102,7 +137,7 @@ export function Header({ onMenuClick }) {
           </button>
         </div>
 
-        {/* Right: Actions */}
+        {/* Right: Actions + User Profile */}
         <div className="flex items-center gap-2 md:gap-3">
 
           <button
@@ -119,19 +154,65 @@ export function Header({ onMenuClick }) {
 
           <div className="h-8 w-px bg-gray-200 mx-1 hidden md:block" />
 
-          <div className="flex items-center gap-3">
-            <div className="text-right hidden md:block">
-              <p className="text-sm font-bold text-gray-800">{doctor.name}</p>
-              <p className="text-[10px] font-medium text-gray-500 uppercase tracking-tighter">{doctor.specialization}</p>
-            </div>
-          </div>
+          {/* User Profile */}
+          <div className="relative" ref={profileRef}>
+            <button
+              onClick={() => setProfileOpen(!profileOpen)}
+              className="flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
+            >
+              <div className="w-8 h-8 rounded-lg bg-brand-500 flex items-center justify-center text-white text-xs font-bold">
+                {userName.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
+              </div>
+              <div className="text-right hidden md:block">
+                <p className="text-sm font-bold text-gray-800 leading-tight">{userName}</p>
+                <p className="text-[10px] font-medium text-gray-500 uppercase tracking-tighter">{userCompany}</p>
+              </div>
+              <ChevronDown className="w-3.5 h-3.5 text-gray-400 hidden md:block" />
+            </button>
 
-          <button
-            className="p-2 rounded-lg text-gray-600 hover:bg-red-50 hover:text-red-500 transition-colors cursor-pointer ml-1"
-            title="Logout"
-          >
-            <LogOut className="w-5 h-5" />
-          </button>
+            {/* Profile Dropdown */}
+            {profileOpen && (
+              <div className="absolute right-0 top-full mt-2 w-72 bg-white rounded-xl border border-gray-200 shadow-xl z-50 overflow-hidden animate-scale-in">
+                <div className="p-4 bg-gradient-to-r from-brand-500 to-brand-600 text-white">
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-lg font-bold">
+                      {userName.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
+                    </div>
+                    <div>
+                      <p className="font-bold text-sm">{userName}</p>
+                      <p className="text-xs opacity-80">{userEmail}</p>
+                    </div>
+                  </div>
+                </div>
+                <div className="p-2">
+                  {displayUser?.phone && (
+                    <div className="px-3 py-2 text-xs text-gray-500">
+                      <span className="font-semibold text-gray-600">Phone:</span> {displayUser.phone}
+                    </div>
+                  )}
+                  {displayUser?.address && (
+                    <div className="px-3 py-2 text-xs text-gray-500">
+                      <span className="font-semibold text-gray-600">Location:</span> {displayUser.address.city}, {displayUser.address.suite}
+                    </div>
+                  )}
+                  {displayUser?.company && (
+                    <div className="px-3 py-2 text-xs text-gray-500">
+                      <span className="font-semibold text-gray-600">Org:</span> {displayUser.company.name}
+                    </div>
+                  )}
+                  <div className="border-t border-gray-100 mt-1 pt-1">
+                    <button
+                      onClick={handleLogout}
+                      className="w-full flex items-center gap-2 px-3 py-2.5 text-sm font-semibold text-red-500 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
+                    >
+                      <LogOut className="w-4 h-4" />
+                      Sign Out
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </header>
 
@@ -161,7 +242,7 @@ export function Header({ onMenuClick }) {
             {searchQuery.trim() === "" ? (
               <p className="text-sm text-gray-500 text-center py-6">Start typing to search...</p>
             ) : filteredResults.length === 0 ? (
-              <p className="text-sm text-gray-500 text-center py-6">No results found for "{searchQuery}"</p>
+              <p className="text-sm text-gray-500 text-center py-6">No results found for &quot;{searchQuery}&quot;</p>
             ) : (
               filteredResults.map((item, idx) => (
                 <button

@@ -1,0 +1,37 @@
+/*
+  Healthcare Dashboard - Component-Level Styles
+  =============================================
+  Place any custom component styles here if Tailwind utilities
+  are not sufficient. Most styling should stay in Tailwind classes.
+*/
+
+@use 'variables' as *;
+@use 'mixins' as *;
+
+/* Custom scrollbar for sidebar */
+.sidebar-scroll {
+  @include custom-scrollbar;
+}
+
+/* Table hover row */
+.table-row-hover {
+  transition: background-color 0.15s ease;
+  cursor: pointer;
+
+  &:hover {
+    background-color: rgba($brand-500, 0.03);
+  }
+}
+
+/* Skeleton loader */
+.skeleton {
+  background: linear-gradient(90deg, $border-lighter 25%, #e2e8f0 50%, $border-lighter 75%);
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite linear;
+  border-radius: $radius-md;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}

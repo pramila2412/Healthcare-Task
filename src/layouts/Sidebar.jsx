@@ -1,21 +1,40 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { logout } from "../store/auth/authSlice";
+import { clearUserProfile } from "../store/user/userSlice";
 import {
   LayoutDashboard, Users, Calendar, Activity, FileText, LogOut,
-  ChevronLeft, ChevronRight, X, Pill, ClipboardList
+  ChevronLeft, ChevronRight, X, Pill, ClipboardList, TrendingUp,
+  DollarSign,
 } from "lucide-react";
 import { cn } from "../utils/cn";
 
 export function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }) {
   const location = useLocation();
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
 
   const navItems = [
-    { icon: LayoutDashboard, label: "Dashboard", path: "/" },
-    { icon: Calendar, label: "Appointments", path: "/appointments" },
-    { icon: Users, label: "Patients", path: "/patients" },
-    { icon: Pill, label: "Prescriptions", path: "/prescriptions" },
-    { icon: ClipboardList, label: "Lab Reports", path: "/lab-reports" },
-    { icon: Activity, label: "Analytics", path: "/analytics" },
+    { section: "Main Menu", items: [
+      { icon: LayoutDashboard, label: "Dashboard", path: "/" },
+      { icon: Calendar, label: "Appointments", path: "/appointments" },
+      { icon: Users, label: "Patients", path: "/patients" },
+      { icon: Pill, label: "Prescriptions", path: "/prescriptions" },
+      { icon: ClipboardList, label: "Lab Reports", path: "/lab-reports" },
+    ]},
+    { section: "Analytics", items: [
+      { icon: Activity, label: "Analytics", path: "/analytics" },
+      { icon: TrendingUp, label: "Performance", path: "/performance" },
+      { icon: DollarSign, label: "Earnings", path: "/earnings" },
+      { icon: FileText, label: "Reports", path: "/reports" },
+    ]},
   ];
+
+  const handleLogout = () => {
+    dispatch(logout());
+    dispatch(clearUserProfile());
+    navigate("/login", { replace: true });
+  };
 
   const sidebarContent = (
     <>
@@ -57,37 +76,46 @@ export function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }) 
       </div>
 
       {/* Navigation items */}
-      <div className="flex-1 overflow-y-auto py-4 px-3 space-y-1">
-        <p className={cn("text-[10px] font-bold text-gray-400 mb-4 px-2 uppercase tracking-widest", collapsed && "hidden")}>
-          Main Menu
-        </p>
-        {navItems.map((item) => {
-          const isActive = location.pathname === item.path;
-          return (
-            <Link
-              key={item.label}
-              to={item.path}
-              onClick={() => setMobileOpen(false)}
-              className={cn(
-                "flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 group relative",
-                isActive
-                  ? "bg-orange-50 text-brand-500 font-bold"
-                  : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-              )}
-            >
-              {isActive && (
-                <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-brand-500 rounded-r-full" />
-              )}
-              <item.icon className={cn("w-5 h-5 flex-shrink-0", isActive && "text-brand-500")} />
-              {!collapsed && <span className="text-sm">{item.label}</span>}
-            </Link>
-          );
-        })}
+      <div className="flex-1 overflow-y-auto py-4 px-3 space-y-5">
+        {navItems.map((group) => (
+          <div key={group.section}>
+            <p className={cn("text-[10px] font-bold text-gray-400 mb-3 px-2 uppercase tracking-widest", collapsed && "hidden")}>
+              {group.section}
+            </p>
+            <div className="space-y-1">
+              {group.items.map((item) => {
+                const isActive = location.pathname === item.path;
+                return (
+                  <Link
+                    key={item.label}
+                    to={item.path}
+                    onClick={() => setMobileOpen(false)}
+                    className={cn(
+                      "flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 group relative",
+                      isActive
+                        ? "bg-orange-50 text-brand-500 font-bold"
+                        : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+                    )}
+                  >
+                    {isActive && (
+                      <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-brand-500 rounded-r-full" />
+                    )}
+                    <item.icon className={cn("w-5 h-5 flex-shrink-0", isActive && "text-brand-500")} />
+                    {!collapsed && <span className="text-sm">{item.label}</span>}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        ))}
       </div>
 
       {/* Bottom section */}
       <div className="p-4 border-t border-gray-200">
-        <button className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-red-500 hover:bg-red-50 transition-colors cursor-pointer">
+        <button
+          onClick={handleLogout}
+          className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-red-500 hover:bg-red-50 transition-colors cursor-pointer"
+        >
           <LogOut className="w-5 h-5" />
           {!collapsed && <span className="text-sm">Log Out</span>}
         </button>
