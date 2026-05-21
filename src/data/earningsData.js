@@ -2,6 +2,15 @@
  * Mock data for Doctor Earnings & Payout page
  */
 
+export const doctorEarningsProfile = {
+  name: 'Dr. Pramila Sharma',
+  department: 'Cardiology',
+  totalEarnings: 284500,
+  currentMonthRevenue: 53000,
+  payoutStatus: 'Up to Date',
+  lastUpdated: '2026-05-21T10:30:00',
+};
+
 export const earningsSummary = {
   totalRevenue: 284500,
   consultationEarnings: 215000,
@@ -93,6 +102,22 @@ export const payoutHistory = [
     amount: 4200,
     status: 'Failed',
   },
+  {
+    id: 'TXN-2026-007',
+    consultationCount: 50,
+    paymentDate: '2026-04-15',
+    paymentMethod: 'Bank Transfer',
+    amount: 52000,
+    status: 'Paid',
+  },
+  {
+    id: 'TXN-2026-008',
+    consultationCount: 32,
+    paymentDate: '2026-04-08',
+    paymentMethod: 'UPI',
+    amount: 35500,
+    status: 'Paid',
+  },
 ];
 
 export const payoutDetails = {
@@ -111,4 +136,13 @@ export const departmentRevenue = [
   { department: 'Neurology', revenue: 55000 },
   { department: 'Pediatrics', revenue: 42000 },
   { department: 'Dermatology', revenue: 20500 },
+];
+
+export const monthlyEarningsTrend = [
+  { month: 'Jan', earnings: 42000, target: 40000 },
+  { month: 'Feb', earnings: 46500, target: 42000 },
+  { month: 'Mar', earnings: 44250, target: 44000 },
+  { month: 'Apr', earnings: 51000, target: 46000 },
+  { month: 'May', earnings: 48000, target: 48000 },
+  { month: 'Jun', earnings: 53000, target: 50000 },
 ];
