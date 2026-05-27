@@ -3,7 +3,7 @@
  */
 
 export const doctorEarningsProfile = {
-  name: 'Dr. Pramila Sharma',
+  name: 'Anuradha D.',
   department: 'Cardiology',
   totalEarnings: 284500,
   currentMonthRevenue: 53000,
@@ -124,7 +124,7 @@ export const payoutDetails = {
   bankName: 'State Bank of India',
   accountNumber: '****6789',
   ifsc: 'SBIN0001234',
-  upiId: 'dr.pramila@upi',
+  upiId: 'anuradha.d@upi',
   taxDeduction: 14225,
   incentives: 15000,
   refunds: 4200,

@@ -26,7 +26,6 @@ export function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }) 
       { icon: Activity, label: "Analytics", path: "/analytics" },
       { icon: TrendingUp, label: "Performance", path: "/performance" },
       { icon: DollarSign, label: "Earnings", path: "/earnings" },
-      { icon: FileText, label: "Reports", path: "/reports" },
     ]},
   ];
 

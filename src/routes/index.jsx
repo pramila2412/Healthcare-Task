@@ -4,7 +4,6 @@ import { AppointmentsPage } from "../pages/AppointmentsPage";
 import { PrescriptionsPage } from "../pages/PrescriptionsPage";
 import { LabReportsPage } from "../pages/LabReportsPage";
 import { AnalyticsPage } from "../pages/AnalyticsPage";
-import { ReportsPage } from "../pages/ReportsPage";
 import { PerformancePage } from "../pages/PerformancePage";
 import { EarningsPage } from "../pages/EarningsPage";
 
@@ -19,7 +18,6 @@ export const routes = [
   { path: "prescriptions", element: <PrescriptionsPage /> },
   { path: "lab-reports", element: <LabReportsPage /> },
   { path: "analytics", element: <AnalyticsPage /> },
-  { path: "reports", element: <ReportsPage /> },
   { path: "performance", element: <PerformancePage /> },
   { path: "earnings", element: <EarningsPage /> },
 ];

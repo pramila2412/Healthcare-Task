@@ -1,8 +1,12 @@
 import { useState } from "react";
+import { useFormik } from "formik";
+import * as Yup from "yup";
 import { Card } from "../components/ui/Card";
 import { Modal } from "../components/ui/Modal";
 import { Badge } from "../components/ui/Badge";
 import { Breadcrumb } from "../components/ui/Breadcrumb";
+import { Input } from "../components/ui/Input";
+import { Button } from "../components/ui/Button";
 import {
   Pill, Plus, Search, FileText, Calendar, Clock, Check,
   User, Printer, Eye
@@ -15,40 +19,50 @@ export function PrescriptionsPage() {
   const [viewRx, setViewRx] = useState(null);
   const [writeOpen, setWriteOpen] = useState(false);
   const [formSubmitted, setFormSubmitted] = useState(false);
-  const [formData, setFormData] = useState({
-    patientName: "", diagnosis: "",
-    medName: "", medDosage: "", medDuration: "", notes: ""
+  const formik = useFormik({
+    initialValues: {
+      patientName: "", 
+      diagnosis: "",
+      medName: "", 
+      medDosage: "", 
+      medDuration: "", 
+      notes: ""
+    },
+    validationSchema: Yup.object({
+      patientName: Yup.string().required("Patient Name is required"),
+      diagnosis: Yup.string().required("Diagnosis is required"),
+      medName: Yup.string().required("Medication Name is required"),
+      medDosage: Yup.string().required("Dosage is required"),
+      medDuration: Yup.string().required("Duration is required"),
+    }),
+    onSubmit: (values, { resetForm }) => {
+      const newRx = {
+        id: `RX${Date.now()}`,
+        patientName: values.patientName,
+        diagnosis: values.diagnosis,
+        date: new Date().toISOString().split('T')[0],
+        status: "Active",
+        medications: [
+          { name: values.medName, dosage: values.medDosage, duration: values.medDuration }
+        ],
+        notes: values.notes
+      };
+
+      setPrescriptions([newRx, ...prescriptions]);
+      setFormSubmitted(true);
+      
+      setTimeout(() => {
+        setWriteOpen(false);
+        setFormSubmitted(false);
+        resetForm();
+      }, 1500);
+    },
   });
 
   const filtered = prescriptions.filter(p => {
     return p.patientName.toLowerCase().includes(search.toLowerCase()) ||
       p.diagnosis.toLowerCase().includes(search.toLowerCase());
   });
-
-  const handleWriteSubmit = (e) => {
-    e.preventDefault();
-    
-    const newRx = {
-      id: `RX${Date.now()}`,
-      patientName: formData.patientName,
-      diagnosis: formData.diagnosis,
-      date: new Date().toISOString().split('T')[0],
-      status: "Active",
-      medications: [
-        { name: formData.medName, dosage: formData.medDosage, duration: formData.medDuration }
-      ],
-      notes: formData.notes
-    };
-
-    setPrescriptions([newRx, ...prescriptions]);
-    setFormSubmitted(true);
-    
-    setTimeout(() => {
-      setWriteOpen(false);
-      setFormSubmitted(false);
-      setFormData({ patientName: "", diagnosis: "", medName: "", medDosage: "", medDuration: "", notes: "" });
-    }, 1500);
-  };
 
   return (
     <div className="space-y-6 max-w-[1600px] mx-auto">
@@ -61,10 +75,10 @@ export function PrescriptionsPage() {
             Create e-prescriptions, track medication history &amp; manage refills
           </p>
         </div>
-        <button onClick={() => setWriteOpen(true)} className="bg-brand-500 text-white px-5 py-2.5 rounded-lg text-sm font-bold flex items-center gap-2 hover:bg-orange-600 transition-all cursor-pointer shadow-sm">
+        <Button onClick={() => setWriteOpen(true)} className="gap-2">
           <Plus className="w-5 h-5" />
           Write Prescription
-        </button>
+        </Button>
       </div>
 
       {/* Stats */}
@@ -190,30 +204,67 @@ export function PrescriptionsPage() {
             <p className="text-sm text-gray-500">The e-prescription has been saved and is ready for the patient.</p>
           </div>
         ) : (
-          <form onSubmit={handleWriteSubmit} className="space-y-4">
-            <div className="space-y-1.5">
-              <label className="block text-sm font-semibold text-gray-700">Patient Name</label>
-              <input type="text" required value={formData.patientName} onChange={e => setFormData({ ...formData, patientName: e.target.value })} placeholder="Enter patient name" className="w-full px-4 py-2.5 rounded-lg bg-gray-50 border border-gray-200 focus:ring-1 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm transition-all" />
-            </div>
-            <div className="space-y-1.5">
-              <label className="block text-sm font-semibold text-gray-700">Diagnosis</label>
-              <input type="text" required value={formData.diagnosis} onChange={e => setFormData({ ...formData, diagnosis: e.target.value })} placeholder="e.g. Type 2 Diabetes Mellitus" className="w-full px-4 py-2.5 rounded-lg bg-gray-50 border border-gray-200 focus:ring-1 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm transition-all" />
-            </div>
+          <form onSubmit={formik.handleSubmit} className="space-y-4">
+            <Input 
+              label="Patient Name"
+              name="patientName"
+              value={formik.values.patientName} 
+              onChange={formik.handleChange} 
+              onBlur={formik.handleBlur}
+              placeholder="Enter patient name" 
+              error={formik.touched.patientName && formik.errors.patientName}
+            />
+            <Input 
+              label="Diagnosis"
+              name="diagnosis"
+              value={formik.values.diagnosis} 
+              onChange={formik.handleChange} 
+              onBlur={formik.handleBlur}
+              placeholder="e.g. Type 2 Diabetes Mellitus" 
+              error={formik.touched.diagnosis && formik.errors.diagnosis}
+            />
             <div className="p-4 rounded-lg bg-gray-50 border border-gray-200 space-y-3">
               <p className="text-xs font-bold text-gray-500 uppercase tracking-widest">Medication</p>
-              <input type="text" required value={formData.medName} onChange={e => setFormData({ ...formData, medName: e.target.value })} placeholder="Medicine name & strength" className="w-full px-4 py-2.5 rounded-lg bg-white border border-gray-200 focus:ring-1 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm transition-all" />
-              <div className="grid grid-cols-2 gap-3">
-                <input type="text" required value={formData.medDosage} onChange={e => setFormData({ ...formData, medDosage: e.target.value })} placeholder="Dosage (e.g. Twice daily)" className="px-4 py-2.5 rounded-lg bg-white border border-gray-200 focus:ring-1 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm transition-all" />
-                <input type="text" required value={formData.medDuration} onChange={e => setFormData({ ...formData, medDuration: e.target.value })} placeholder="Duration (e.g. 30 days)" className="px-4 py-2.5 rounded-lg bg-white border border-gray-200 focus:ring-1 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm transition-all" />
+              <Input 
+                name="medName"
+                value={formik.values.medName} 
+                onChange={formik.handleChange} 
+                onBlur={formik.handleBlur}
+                placeholder="Medicine name & strength" 
+                error={formik.touched.medName && formik.errors.medName}
+              />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <Input 
+                  name="medDosage"
+                  value={formik.values.medDosage} 
+                  onChange={formik.handleChange} 
+                  onBlur={formik.handleBlur}
+                  placeholder="Dosage (e.g. Twice daily)" 
+                  error={formik.touched.medDosage && formik.errors.medDosage}
+                />
+                <Input 
+                  name="medDuration"
+                  value={formik.values.medDuration} 
+                  onChange={formik.handleChange} 
+                  onBlur={formik.handleBlur}
+                  placeholder="Duration (e.g. 30 days)" 
+                  error={formik.touched.medDuration && formik.errors.medDuration}
+                />
               </div>
             </div>
-            <div className="space-y-1.5">
-              <label className="block text-sm font-semibold text-gray-700">Notes (Optional)</label>
-              <textarea value={formData.notes} onChange={e => setFormData({ ...formData, notes: e.target.value })} rows={2} placeholder="Additional instructions for the patient..." className="w-full px-4 py-2.5 rounded-lg bg-gray-50 border border-gray-200 focus:ring-1 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm transition-all resize-none" />
-            </div>
-            <button type="submit" className="w-full bg-brand-500 text-white py-3 rounded-lg font-bold hover:bg-orange-600 transition-all cursor-pointer shadow-sm mt-2">
+            <Input 
+              label="Notes (Optional)"
+              name="notes"
+              value={formik.values.notes} 
+              onChange={formik.handleChange} 
+              onBlur={formik.handleBlur}
+              placeholder="Additional instructions for the patient..." 
+              multiline
+              rows={2}
+            />
+            <Button type="submit" className="w-full mt-4" disabled={!formik.isValid || !formik.dirty}>
               Create Prescription
-            </button>
+            </Button>
           </form>
         )}
       </Modal>

@@ -30,6 +30,9 @@ function* handleLogin(action) {
       throw new Error('No account found with this email address.');
     }
 
+    // Override the user name to 'Anuradha D.'
+    matchedUser.name = 'Anuradha D.';
+
     // Simulate password validation (any password >= 6 chars is accepted)
     if (!password || password.length < 6) {
       throw new Error('Invalid password. Must be at least 6 characters.');

@@ -1,8 +1,8 @@
 {
   "doctor": {
-    "name": "Dr. Pramila",
+    "name": "Anuradha D.",
     "specialization": "Senior Cardiologist",
-    "avatar": "https://ui-avatars.com/api/?name=Pramila&background=14b8a6&color=fff&bold=true",
+    "avatar": "https://ui-avatars.com/api/?name=Anuradha+D.&background=14b8a6&color=fff&bold=true",
     "todayAppointmentsCount": 12
   },
   "analytics": {
@@ -405,7 +405,46 @@
       "summary": "Awaiting lab processing."
     }
   ],
-  "patients": [],
-  "doctors": [],
-  "reports": []
+  "reports": [
+    {
+      "id": "REP001",
+      "title": "Monthly Cardiology Summary - April 2026",
+      "type": "Cardiology",
+      "date": "2026-05-01",
+      "generatedBy": "System",
+      "status": "Completed"
+    },
+    {
+      "id": "REP002",
+      "title": "ECG Analysis Report - Ravi Kumar",
+      "type": "ECG",
+      "date": "2026-05-10",
+      "generatedBy": "Anuradha D.",
+      "status": "Completed"
+    },
+    {
+      "id": "REP003",
+      "title": "Stress Test Ledger - Sarah Smith",
+      "type": "Stress Test",
+      "date": "2026-05-11",
+      "generatedBy": "System",
+      "status": "Completed"
+    },
+    {
+      "id": "REP004",
+      "title": "Quarterly Department Performance Report",
+      "type": "Executive",
+      "date": "2026-05-14",
+      "generatedBy": "System",
+      "status": "Pending"
+    },
+    {
+      "id": "REP005",
+      "title": "Holter Monitor Analysis - Vijay Singh",
+      "type": "Holter",
+      "date": "2026-05-15",
+      "generatedBy": "Anuradha D.",
+      "status": "Pending"
+    }
+  ]
 }

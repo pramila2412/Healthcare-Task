@@ -3,6 +3,7 @@ import { Breadcrumb } from '../components/ui/Breadcrumb';
 import { Card } from '../components/ui/Card';
 import { Badge } from '../components/ui/Badge';
 import { ChartWrapper } from '../components/ui/ChartWrapper';
+import { Select } from '../components/ui/Select';
 import {
   LineChart, Line, BarChart, Bar, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
@@ -69,6 +70,29 @@ export function EarningsPage() {
     });
   };
 
+  const handleDownloadEarningsReport = () => {
+    const headers = ['Transaction ID', 'Consultations', 'Payment Date', 'Method', 'Amount (INR)', 'Status'];
+    const rows = payoutHistory.map(p => [
+      p.id, 
+      p.consultationCount, 
+      formatDate(p.paymentDate), 
+      p.paymentMethod, 
+      p.amount, 
+      p.status
+    ]);
+    
+    const csvContent = "data:text/csv;charset=utf-8,\uFEFF" 
+      + [headers, ...rows].map(e => e.join(",")).join("\n");
+      
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", `${doctorEarningsProfile.name.replace(/\s+/g, '_')}_earnings_report.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   return (
     <div className="earnings-page space-y-6 max-w-[1600px] mx-auto">
       <Breadcrumb />
@@ -114,65 +138,54 @@ export function EarningsPage() {
 
       {/* ===== CTA Buttons ===== */}
       <div className="flex flex-wrap gap-2 animate-fade-in" style={{ animationDelay: '0.05s' }}>
-        <button className="flex items-center gap-2 px-4 py-2.5 bg-brand-500 text-white text-sm font-semibold rounded-lg hover:bg-orange-600 transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md">
+        <button 
+          onClick={handleDownloadEarningsReport}
+          className="flex items-center gap-2 px-4 py-2.5 bg-brand-500 text-white text-sm font-semibold rounded-lg hover:bg-orange-600 transition-all duration-200 cursor-pointer shadow-sm hover:shadow-md">
           <Download className="w-4 h-4" />
           Download Earnings Report
-        </button>
-        <button className="flex items-center gap-2 px-4 py-2.5 bg-white text-gray-700 text-sm font-semibold rounded-lg border border-gray-200 hover:bg-gray-50 hover:border-gray-300 transition-all duration-200 cursor-pointer">
-          <FileText className="w-4 h-4" />
-          Export Revenue Data
-        </button>
-        <button className="flex items-center gap-2 px-4 py-2.5 bg-white text-gray-700 text-sm font-semibold rounded-lg border border-gray-200 hover:bg-gray-50 hover:border-gray-300 transition-all duration-200 cursor-pointer">
-          <Settings className="w-4 h-4" />
-          Update Payment Details
-        </button>
-        <button className="flex items-center gap-2 px-4 py-2.5 bg-white text-gray-700 text-sm font-semibold rounded-lg border border-gray-200 hover:bg-gray-50 hover:border-gray-300 transition-all duration-200 cursor-pointer text-emerald-600 border-emerald-200 hover:bg-emerald-50">
-          <CreditCard className="w-4 h-4" />
-          Request Payout
-        </button>
-        <button className="flex items-center gap-2 px-4 py-2.5 bg-white text-gray-700 text-sm font-semibold rounded-lg border border-gray-200 hover:bg-gray-50 hover:border-gray-300 transition-all duration-200 cursor-pointer">
-          <RefreshCw className="w-4 h-4" />
-          Refresh Analytics
         </button>
       </div>
 
       {/* ===== Search & Filters ===== */}
-      <div className="flex flex-wrap items-center gap-3 p-4 bg-white rounded-lg border border-gray-200 shadow-sm animate-fade-in" style={{ animationDelay: '0.1s' }}>
+      <div className="relative z-30 flex flex-wrap items-center gap-3 p-4 bg-white rounded-lg border border-gray-200 shadow-sm animate-fade-in" style={{ animationDelay: '0.1s' }}>
         <div className="flex items-center gap-2">
           <Filter className="w-4 h-4 text-gray-400" />
           <span className="text-sm font-semibold text-gray-600">Filters:</span>
         </div>
-        <select
+        <Select
           value={dateRange}
-          onChange={(e) => setDateRange(e.target.value)}
-          className="text-sm border border-gray-200 rounded-lg px-3 py-2 bg-gray-50 focus:outline-none focus:border-brand-500 transition-colors"
-        >
-          <option value="this-month">This Month</option>
-          <option value="last-month">Last Month</option>
-          <option value="this-quarter">This Quarter</option>
-          <option value="this-year">This Year</option>
-        </select>
-        <select
+          onChange={(val) => setDateRange(val)}
+          options={[
+            { value: "this-month", label: "This Month" },
+            { value: "last-month", label: "Last Month" },
+            { value: "this-quarter", label: "This Quarter" },
+            { value: "this-year", label: "This Year" },
+          ]}
+          className="min-w-[140px]"
+        />
+        <Select
           value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="text-sm border border-gray-200 rounded-lg px-3 py-2 bg-gray-50 focus:outline-none focus:border-brand-500 transition-colors"
-        >
-          <option value="all">All Status</option>
-          <option value="Paid">Paid</option>
-          <option value="Pending">Pending</option>
-          <option value="Processing">Processing</option>
-          <option value="Failed">Failed</option>
-        </select>
-        <select
+          onChange={(val) => setStatusFilter(val)}
+          options={[
+            { value: "all", label: "All Status" },
+            { value: "Paid", label: "Paid" },
+            { value: "Pending", label: "Pending" },
+            { value: "Processing", label: "Processing" },
+            { value: "Failed", label: "Failed" },
+          ]}
+          className="min-w-[130px]"
+        />
+        <Select
           value={sortBy}
-          onChange={(e) => setSortBy(e.target.value)}
-          className="text-sm border border-gray-200 rounded-lg px-3 py-2 bg-gray-50 focus:outline-none focus:border-brand-500 transition-colors"
-        >
-          <option value="latest">Sort: Latest Payout</option>
-          <option value="oldest">Sort: Oldest Payout</option>
-          <option value="amount-high">Sort: Amount (High-Low)</option>
-          <option value="amount-low">Sort: Amount (Low-High)</option>
-        </select>
+          onChange={(val) => setSortBy(val)}
+          options={[
+            { value: "latest", label: "Sort: Latest Payout" },
+            { value: "oldest", label: "Sort: Oldest Payout" },
+            { value: "amount-high", label: "Sort: Amount (High-Low)" },
+            { value: "amount-low", label: "Sort: Amount (Low-High)" },
+          ]}
+          className="min-w-[210px]"
+        />
         <div className="relative flex-1 min-w-[200px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
           <input

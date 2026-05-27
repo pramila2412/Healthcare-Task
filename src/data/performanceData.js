@@ -3,7 +3,7 @@
  */
 
 export const doctorProfile = {
-  name: 'Dr. Pramila Sharma',
+  name: 'Anuradha D.',
   department: 'Cardiology',
   performanceStatus: 'Excellent',
   overallRating: 4.8,

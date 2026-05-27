@@ -28,8 +28,14 @@ const userSlice = createSlice({
       state.loading = false;
       state.error = null;
     },
+    updateUserProfile(state, action) {
+      if (!state.profile) {
+        state.profile = {};
+      }
+      state.profile = { ...state.profile, ...action.payload };
+    }
   },
 });
 
-export const { fetchUserRequest, fetchUserSuccess, fetchUserFailure, clearUserProfile } = userSlice.actions;
+export const { fetchUserRequest, fetchUserSuccess, fetchUserFailure, clearUserProfile, updateUserProfile } = userSlice.actions;
 export default userSlice.reducer;

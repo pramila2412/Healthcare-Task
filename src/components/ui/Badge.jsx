@@ -1,22 +1,41 @@
 import { cn } from "../../utils/cn";
 
+import { Chip as MuiChip } from "@mui/material";
+
 export function Badge({ className, variant = "default", size, children, ...props }) {
-  const baseStyle = "inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-orange-400 focus:ring-offset-2";
-  
-  const variants = {
-    default: "border-transparent bg-gray-800 text-white hover:bg-gray-700",
-    primary: "border-transparent bg-orange-100 text-orange-700",
-    success: "border-transparent bg-emerald-100 text-emerald-700",
-    warning: "border-transparent bg-amber-100 text-amber-700",
-    danger: "border-transparent bg-red-100 text-red-700",
-    info: "border-transparent bg-blue-100 text-blue-700",
-    secondary: "border-transparent bg-gray-100 text-gray-700",
-    outline: "text-gray-800",
-  };
+  // Map our custom variants to MUI Chip colors
+  let color = "default";
+  let sx = { fontWeight: 600, height: "24px", fontSize: "0.75rem" };
+
+  if (variant === "default") {
+    sx = { ...sx, backgroundColor: "#1f2937", color: "#fff" };
+  } else if (variant === "primary") {
+    sx = { ...sx, backgroundColor: "#ffedd5", color: "#c2410c" }; // orange-100/700
+  } else if (variant === "success") {
+    color = "success";
+    sx = { ...sx, backgroundColor: "#d1fae5", color: "#047857" }; // emerald-100/700
+  } else if (variant === "warning") {
+    color = "warning";
+    sx = { ...sx, backgroundColor: "#fef3c7", color: "#b45309" }; // amber-100/700
+  } else if (variant === "danger") {
+    color = "error";
+    sx = { ...sx, backgroundColor: "#fee2e2", color: "#b91c1c" }; // red-100/700
+  } else if (variant === "info") {
+    color = "info";
+    sx = { ...sx, backgroundColor: "#dbeafe", color: "#1d4ed8" }; // blue-100/700
+  } else if (variant === "secondary") {
+    sx = { ...sx, backgroundColor: "#f3f4f6", color: "#374151" }; // gray-100/700
+  } else if (variant === "outline") {
+    sx = { ...sx, backgroundColor: "transparent", border: "1px solid #e5e7eb", color: "#1f2937" };
+  }
 
   return (
-    <div className={cn(baseStyle, variants[variant], className)} {...props}>
-      {children}
-    </div>
+    <MuiChip 
+      label={children} 
+      size="small"
+      className={className}
+      sx={{ ...sx, "& .MuiChip-label": { paddingLeft: "8px", paddingRight: "8px" } }}
+      {...props}
+    />
   );
 }

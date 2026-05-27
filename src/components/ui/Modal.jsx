@@ -1,60 +1,50 @@
-import { useEffect, useRef } from "react";
+import { Dialog, DialogTitle, DialogContent, IconButton } from "@mui/material";
 import { X } from "lucide-react";
 import { cn } from "../../utils/cn";
 
-export function Modal({ isOpen, onClose, title, children, className, size = "md" }) {
-  const overlayRef = useRef(null);
-
-  useEffect(() => {
-    const handleEscape = (e) => {
-      if (e.key === "Escape") onClose?.();
-    };
-    if (isOpen) {
-      document.addEventListener("keydown", handleEscape);
-      document.body.style.overflow = "hidden";
-    }
-    return () => {
-      document.removeEventListener("keydown", handleEscape);
-      document.body.style.overflow = "";
-    };
-  }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
-
+export function Modal({ isOpen, onClose, title, children, className, size = "md", disableRestoreFocus = false }) {
   const sizes = {
-    sm: "max-w-md",
-    md: "max-w-lg",
-    lg: "max-w-2xl",
-    xl: "max-w-4xl",
+    sm: "xs",
+    md: "sm",
+    lg: "md",
+    xl: "lg",
   };
 
   return (
-    <div
-      ref={overlayRef}
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 animate-fade-in"
-      onClick={(e) => e.target === overlayRef.current && onClose?.()}
+    <Dialog 
+      open={!!isOpen} 
+      onClose={onClose}
+      maxWidth={sizes[size] || "sm"}
+      fullWidth
+      disableRestoreFocus={disableRestoreFocus}
+      slotProps={{
+        backdrop: {
+          sx: {
+            backgroundColor: "rgba(0, 0, 0, 0.4)",
+            backdropFilter: "blur(4px)",
+          }
+        }
+      }}
+      PaperProps={{
+        className: cn(className),
+        sx: {
+          borderRadius: "0.75rem",
+          boxShadow: "0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)",
+          border: "1px solid #f3f4f6",
+        }
+      }}
     >
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" />
-      <div
-        className={cn(
-          "relative w-full rounded-lg bg-white border border-gray-100 shadow-xl animate-scale-in",
-          sizes[size],
-          className
-        )}
-      >
-        {title && (
-          <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
-            <h2 className="text-lg font-semibold text-gray-800">{title}</h2>
-            <button
-              onClick={onClose}
-              className="p-1.5 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors cursor-pointer"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-        )}
-        <div className="p-6">{children}</div>
-      </div>
-    </div>
+      {title && (
+        <DialogTitle className="flex items-center justify-between px-6 py-4 border-b border-gray-100 m-0" sx={{ m: 0, p: "1rem 1.5rem" }}>
+          <span className="text-lg font-semibold text-gray-800">{title}</span>
+          <IconButton onClick={onClose} size="small" sx={{ color: "#9ca3af", "&:hover": { color: "#4b5563", bgcolor: "#f3f4f6" } }}>
+            <X className="w-5 h-5" />
+          </IconButton>
+        </DialogTitle>
+      )}
+      <DialogContent sx={{ p: "1.5rem !important" }}>
+        {children}
+      </DialogContent>
+    </Dialog>
   );
 }

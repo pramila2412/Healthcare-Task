@@ -1,12 +1,15 @@
 import { useState } from "react";
+import { useFormik } from "formik";
+import * as Yup from "yup";
 import { Card } from "../components/ui/Card";
 import { Badge } from "../components/ui/Badge";
 import { Modal } from "../components/ui/Modal";
 import { Breadcrumb } from "../components/ui/Breadcrumb";
+import { Select } from "../components/ui/Select";
+import { Input } from "../components/ui/Input";
+import { Button } from "../components/ui/Button";
 import { Clock, Video, User, Calendar, Plus, Phone, Check } from "lucide-react";
 import dummyData from "../data/dummy.json";
-
-
 
 export function AppointmentsPage() {
   const { doctor } = dummyData;
@@ -14,35 +17,39 @@ export function AppointmentsPage() {
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [sessionPatient, setSessionPatient] = useState(null);
   const [formSubmitted, setFormSubmitted] = useState(false);
-  const [formData, setFormData] = useState({
-    patientName: "",
-    date: "",
-    time: "",
-    type: "Video",
+  const formik = useFormik({
+    initialValues: {
+      patientName: "",
+      date: "",
+      time: "",
+      type: "Video",
+    },
+    validationSchema: Yup.object({
+      patientName: Yup.string().required("Patient Name is required"),
+      date: Yup.string().required("Date is required"),
+      time: Yup.string().required("Time is required"),
+      type: Yup.string().required("Type is required"),
+    }),
+    onSubmit: (values, { resetForm }) => {
+      const newApt = {
+        id: `A${Date.now()}`,
+        patientName: values.patientName,
+        time: values.time,
+        type: values.type,
+        date: values.date,
+        isCompleted: false
+      };
+
+      setAppointments([newApt, ...appointments]);
+      setFormSubmitted(true);
+      
+      setTimeout(() => {
+        setScheduleOpen(false);
+        setFormSubmitted(false);
+        resetForm();
+      }, 1500);
+    },
   });
-
-  const handleScheduleSubmit = (e) => {
-    e.preventDefault();
-    
-    // Create new appointment object
-    const newApt = {
-      id: `A${Date.now()}`,
-      patientName: formData.patientName,
-      time: formData.time, // Simple time string from input
-      type: formData.type,
-      date: formData.date,
-      isCompleted: false
-    };
-
-    setAppointments([newApt, ...appointments]);
-    setFormSubmitted(true);
-    
-    setTimeout(() => {
-      setScheduleOpen(false);
-      setFormSubmitted(false);
-      setFormData({ patientName: "", date: "", time: "", type: "Video" });
-    }, 1500);
-  };
 
   const handleStartSession = (apt) => {
     setSessionPatient(apt);
@@ -64,13 +71,13 @@ export function AppointmentsPage() {
             Tracking {appointments.length} appointments for today
           </p>
         </div>
-        <button
-          onClick={() => setScheduleOpen(true)}
-          className="bg-brand-500 text-white px-6 py-3 rounded-lg text-sm font-black flex items-center gap-2 hover:bg-orange-600 transition-all cursor-pointer shadow-sm"
-        >
-          <Plus className="w-5 h-5" />
-          Schedule Consultation
-        </button>
+            <Button
+              variant="primary"
+              className="gap-2"
+              onClick={() => setScheduleOpen(true)}
+            >
+              <Plus className="w-4 h-4" /> Schedule Consult
+            </Button>
       </div>
 
       {/* Today's stats */}
@@ -200,58 +207,58 @@ export function AppointmentsPage() {
             <p className="text-sm text-gray-500">The appointment has been added to your schedule.</p>
           </div>
         ) : (
-          <form onSubmit={handleScheduleSubmit} className="space-y-4">
-            <div className="space-y-1.5">
-              <label className="block text-sm font-semibold text-gray-700">Patient Name</label>
-              <input
-                type="text"
-                required
-                value={formData.patientName}
-                onChange={(e) => setFormData({ ...formData, patientName: e.target.value })}
-                placeholder="Enter patient name"
-                className="w-full px-4 py-2.5 rounded-lg bg-gray-50 border border-gray-200 focus:ring-1 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm transition-all"
+          <form onSubmit={formik.handleSubmit} className="space-y-4">
+            <Input
+              label="Patient Name"
+              name="patientName"
+              placeholder="Enter patient name"
+              value={formik.values.patientName}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              error={formik.touched.patientName && formik.errors.patientName}
+            />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Input
+                label="Date"
+                name="date"
+                type="date"
+                value={formik.values.date}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                error={formik.touched.date && formik.errors.date}
+                InputLabelProps={{ shrink: true }}
+              />
+              <Input
+                label="Time"
+                name="time"
+                type="time"
+                value={formik.values.time}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+                error={formik.touched.time && formik.errors.time}
+                InputLabelProps={{ shrink: true }}
               />
             </div>
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <label className="block text-sm font-semibold text-gray-700">Date</label>
-                <input
-                  type="date"
-                  required
-                  value={formData.date}
-                  onChange={(e) => setFormData({ ...formData, date: e.target.value })}
-                  className="w-full px-4 py-2.5 rounded-lg bg-gray-50 border border-gray-200 focus:ring-1 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm transition-all"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <label className="block text-sm font-semibold text-gray-700">Time</label>
-                <input
-                  type="time"
-                  required
-                  value={formData.time}
-                  onChange={(e) => setFormData({ ...formData, time: e.target.value })}
-                  className="w-full px-4 py-2.5 rounded-lg bg-gray-50 border border-gray-200 focus:ring-1 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm transition-all"
-                />
-              </div>
-            </div>
             <div className="space-y-1.5">
-              <label className="block text-sm font-semibold text-gray-700">Consultation Type</label>
-              <select
-                value={formData.type}
-                onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-                className="w-full px-4 py-2.5 rounded-lg bg-gray-50 border border-gray-200 focus:ring-1 focus:ring-brand-500 focus:border-brand-500 outline-none text-sm transition-all cursor-pointer"
-              >
-                <option value="Video">Video Consultation</option>
-                <option value="Audio">Audio Call</option>
-                <option value="In-Person">In-Person Visit</option>
-              </select>
+              <label className="block text-sm font-medium text-gray-700">Consultation Type</label>
+              <Select
+                value={formik.values.type}
+                onChange={(val) => formik.setFieldValue("type", val)}
+                options={[
+                  { value: "Video", label: "Video Consultation" },
+                  { value: "Audio", label: "Audio Call" },
+                  { value: "In-Person", label: "In-Person Visit" },
+                ]}
+              />
             </div>
-            <button
+            <Button
               type="submit"
-              className="w-full bg-brand-500 text-white py-3 rounded-lg font-bold hover:bg-orange-600 transition-all cursor-pointer shadow-sm mt-2"
+              variant="primary"
+              className="w-full mt-4"
+              disabled={!formik.isValid || !formik.dirty}
             >
               Confirm Appointment
-            </button>
+            </Button>
           </form>
         )}
       </Modal>

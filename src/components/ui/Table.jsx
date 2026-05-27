@@ -1,48 +1,68 @@
+import { Table as MuiTable, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
 import { cn } from "../../utils/cn";
 
 export function Table({ columns, data, className, onRowClick }) {
   return (
-    <div className={cn("overflow-x-auto rounded-xl", className)}>
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="border-b border-gray-200">
+    <TableContainer className={cn("rounded-xl", className)} sx={{ boxShadow: 'none', overflowX: 'auto' }}>
+      <MuiTable size="small">
+        <TableHead>
+          <TableRow sx={{ borderBottom: '1px solid #e5e7eb' }}>
             {columns.map((col) => (
-              <th
+              <TableCell
                 key={col.key}
-                className="px-4 py-3 text-left font-semibold text-gray-500 text-xs uppercase tracking-wider whitespace-nowrap"
+                sx={{
+                  color: "#6b7280",
+                  fontSize: "0.75rem",
+                  fontWeight: 600,
+                  textTransform: "uppercase",
+                  letterSpacing: "0.05em",
+                  borderBottom: "none",
+                  padding: "12px 16px",
+                  whiteSpace: "nowrap"
+                }}
               >
                 {col.label}
-              </th>
+              </TableCell>
             ))}
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-gray-100">
+          </TableRow>
+        </TableHead>
+        <TableBody>
           {data.map((row, rowIndex) => (
-            <tr
+            <TableRow
               key={row.id || rowIndex}
               onClick={() => onRowClick?.(row)}
-              className={cn(
-                "transition-colors hover:bg-gray-50",
-                onRowClick && "cursor-pointer"
-              )}
+              hover
+              sx={{
+                cursor: onRowClick ? "pointer" : "default",
+                "&:last-child td, &:last-child th": { border: 0 },
+                "& td": { borderBottom: "1px solid #f3f4f6" },
+              }}
             >
               {columns.map((col) => (
-                <td
+                <TableCell
                   key={col.key}
-                  className="px-4 py-3.5 text-gray-700 whitespace-nowrap"
+                  sx={{
+                    color: "#374151",
+                    fontSize: "0.875rem",
+                    padding: "14px 16px",
+                    borderBottom: "none",
+                    whiteSpace: "nowrap"
+                  }}
                 >
                   {col.render ? col.render(row[col.key], row) : row[col.key]}
-                </td>
+                </TableCell>
               ))}
-            </tr>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
-      {data.length === 0 && (
-        <div className="py-12 text-center text-gray-400 text-sm">
-          No data available
-        </div>
-      )}
-    </div>
+          {data.length === 0 && (
+            <TableRow>
+              <TableCell colSpan={columns.length} align="center" sx={{ py: 6, color: "#9ca3af", borderBottom: "none" }}>
+                No data available
+              </TableCell>
+            </TableRow>
+          )}
+        </TableBody>
+      </MuiTable>
+    </TableContainer>
   );
 }

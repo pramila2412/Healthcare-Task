@@ -1,10 +1,14 @@
-import { Bell, Search, Menu, LogOut, X, User, ChevronDown } from "lucide-react";
+import { Bell, Search, Menu, LogOut, X, User, ChevronDown, Edit2, Camera } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
+import { useFormik } from "formik";
+import * as Yup from "yup";
 import { logout } from "../store/auth/authSlice";
-import { clearUserProfile } from "../store/user/userSlice";
+import { clearUserProfile, updateUserProfile } from "../store/user/userSlice";
 import { Modal } from "../components/ui/Modal";
+import { Input } from "../components/ui/Input";
+import { Button } from "../components/ui/Button";
 import dummyData from "../data/dummy.json";
 
 const searchableItems = [
@@ -36,9 +40,11 @@ export function Header({ onMenuClick }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [profileOpen, setProfileOpen] = useState(false);
+  const [editProfileOpen, setEditProfileOpen] = useState(false);
   const searchInputRef = useRef(null);
   const desktopSearchRef = useRef(null);
   const profileRef = useRef(null);
+  const fileInputRef = useRef(null);
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
@@ -52,7 +58,32 @@ export function Header({ onMenuClick }) {
   const displayUser = userProfile || authUser;
   const userName = displayUser?.name || "Doctor";
   const userEmail = displayUser?.email || "";
-  const userCompany = displayUser?.company?.name || "Healthcare Professional";
+  const userCompany = displayUser?.org || displayUser?.company?.name || "Healthcare Professional";
+  const userPhone = displayUser?.phone || "";
+  const userLocation = displayUser?.location || (displayUser?.address ? `${displayUser.address.city}, ${displayUser.address.suite}` : "");
+  const userAvatar = displayUser?.avatar || "https://cdn-icons-png.flaticon.com/512/3774/3774299.png";
+
+  const formik = useFormik({
+    initialValues: {
+      name: userName,
+      phone: userPhone,
+      location: userLocation,
+      org: userCompany,
+      avatar: userAvatar,
+    },
+    validationSchema: Yup.object({
+      name: Yup.string().required("Full Name is required"),
+      phone: Yup.string().required("Mobile Number is required"),
+      location: Yup.string().required("Location is required"),
+      org: Yup.string().required("Organization is required"),
+    }),
+    enableReinitialize: true,
+    onSubmit: (values) => {
+      dispatch(updateUserProfile(values));
+      setEditProfileOpen(false);
+      setProfileOpen(false);
+    },
+  });
 
   // Close profile dropdown on outside click
   useEffect(() => {
@@ -103,6 +134,19 @@ export function Header({ onMenuClick }) {
     dispatch(clearUserProfile());
     navigate("/login", { replace: true });
   };
+
+  const handleImageUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        formik.setFieldValue("avatar", reader.result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+
 
   return (
     <>
@@ -160,9 +204,13 @@ export function Header({ onMenuClick }) {
               onClick={() => setProfileOpen(!profileOpen)}
               className="flex items-center gap-2.5 p-1.5 rounded-lg hover:bg-gray-50 transition-colors cursor-pointer"
             >
-              <div className="w-8 h-8 rounded-lg bg-brand-500 flex items-center justify-center text-white text-xs font-bold">
-                {userName.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
-              </div>
+              {userAvatar ? (
+                <img src={userAvatar} alt={userName} className="w-8 h-8 rounded-lg object-cover bg-gray-100" />
+              ) : (
+                <div className="w-8 h-8 rounded-lg bg-brand-500 flex items-center justify-center text-white text-xs font-bold">
+                  {userName.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
+                </div>
+              )}
               <div className="text-right hidden md:block">
                 <p className="text-sm font-bold text-gray-800 leading-tight">{userName}</p>
                 <p className="text-[10px] font-medium text-gray-500 uppercase tracking-tighter">{userCompany}</p>
@@ -175,9 +223,13 @@ export function Header({ onMenuClick }) {
               <div className="absolute right-0 top-full mt-2 w-72 bg-white rounded-xl border border-gray-200 shadow-xl z-50 overflow-hidden animate-scale-in">
                 <div className="p-4 bg-gradient-to-r from-brand-500 to-brand-600 text-white">
                   <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-lg font-bold">
-                      {userName.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
-                    </div>
+                    {userAvatar ? (
+                      <img src={userAvatar} alt={userName} className="w-12 h-12 rounded-xl object-cover border-2 border-white/20" />
+                    ) : (
+                      <div className="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-lg font-bold">
+                        {userName.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
+                      </div>
+                    )}
                     <div>
                       <p className="font-bold text-sm">{userName}</p>
                       <p className="text-xs opacity-80">{userEmail}</p>
@@ -185,22 +237,32 @@ export function Header({ onMenuClick }) {
                   </div>
                 </div>
                 <div className="p-2">
-                  {displayUser?.phone && (
+                  {userPhone && (
                     <div className="px-3 py-2 text-xs text-gray-500">
-                      <span className="font-semibold text-gray-600">Phone:</span> {displayUser.phone}
+                      <span className="font-semibold text-gray-600">Phone:</span> {userPhone}
                     </div>
                   )}
-                  {displayUser?.address && (
+                  {userLocation && (
                     <div className="px-3 py-2 text-xs text-gray-500">
-                      <span className="font-semibold text-gray-600">Location:</span> {displayUser.address.city}, {displayUser.address.suite}
+                      <span className="font-semibold text-gray-600">Location:</span> {userLocation}
                     </div>
                   )}
-                  {displayUser?.company && (
+                  {userCompany && (
                     <div className="px-3 py-2 text-xs text-gray-500">
-                      <span className="font-semibold text-gray-600">Org:</span> {displayUser.company.name}
+                      <span className="font-semibold text-gray-600">Org:</span> {userCompany}
                     </div>
                   )}
                   <div className="border-t border-gray-100 mt-1 pt-1">
+                    <button
+                      onClick={() => {
+                        setEditProfileOpen(true);
+                        setProfileOpen(false);
+                      }}
+                      className="w-full flex items-center gap-2 px-3 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50 rounded-lg transition-colors cursor-pointer"
+                    >
+                      <Edit2 className="w-4 h-4 text-gray-500" />
+                      Edit Profile
+                    </button>
                     <button
                       onClick={handleLogout}
                       className="w-full flex items-center gap-2 px-3 py-2.5 text-sm font-semibold text-red-500 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
@@ -217,7 +279,13 @@ export function Header({ onMenuClick }) {
       </header>
 
       {/* Search Modal */}
-      <Modal isOpen={searchOpen} onClose={() => { setSearchOpen(false); setSearchQuery(""); }} title="Search" size="md">
+      <Modal 
+        isOpen={searchOpen} 
+        onClose={() => { setSearchOpen(false); setSearchQuery(""); }} 
+        title="Search" 
+        size="md"
+        disableRestoreFocus
+      >
         <div className="space-y-4">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
@@ -227,6 +295,11 @@ export function Header({ onMenuClick }) {
               placeholder="Search patients, appointments, pages..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && filteredResults.length > 0) {
+                  handleSearchSelect(filteredResults[0]);
+                }
+              }}
               className="w-full pl-10 pr-4 py-3 rounded-lg bg-gray-50 border border-gray-200 focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 outline-none text-sm transition-all"
             />
             {searchQuery && (
@@ -287,6 +360,91 @@ export function Header({ onMenuClick }) {
             </div>
           ))}
         </div>
+      </Modal>
+
+      {/* Edit Profile Modal */}
+      <Modal isOpen={editProfileOpen} onClose={() => setEditProfileOpen(false)} title="Edit Profile" size="md">
+        <form onSubmit={formik.handleSubmit} className="space-y-4">
+          <div className="flex flex-col items-center justify-center mb-6">
+            <div className="relative group cursor-pointer" onClick={() => fileInputRef.current?.click()}>
+              {formik.values.avatar ? (
+                <img src={formik.values.avatar} alt="Profile" className="w-24 h-24 rounded-full object-cover border-4 border-gray-100 shadow-sm" />
+              ) : (
+                <div className="w-24 h-24 rounded-full bg-brand-100 border-4 border-gray-100 shadow-sm flex items-center justify-center text-brand-600 text-3xl font-bold">
+                  {formik.values.name?.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase() || <User size={40} />}
+                </div>
+              )}
+              <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                <Camera className="w-8 h-8 text-white" />
+              </div>
+              <input 
+                type="file" 
+                ref={fileInputRef} 
+                onChange={handleImageUpload} 
+                accept="image/*" 
+                className="hidden" 
+              />
+            </div>
+            <p className="text-xs text-gray-500 mt-2">Click to change photo</p>
+          </div>
+
+          <div className="space-y-3">
+            <Input
+              label="Full Name"
+              name="name"
+              value={formik.values.name}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              error={formik.touched.name && formik.errors.name}
+            />
+            
+            <Input
+              label="Mobile Number"
+              name="phone"
+              type="tel"
+              value={formik.values.phone}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              error={formik.touched.phone && formik.errors.phone}
+            />
+
+            <Input
+              label="Location"
+              name="location"
+              value={formik.values.location}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              error={formik.touched.location && formik.errors.location}
+              placeholder="City, State"
+            />
+
+            <Input
+              label="Organization"
+              name="org"
+              value={formik.values.org}
+              onChange={formik.handleChange}
+              onBlur={formik.handleBlur}
+              error={formik.touched.org && formik.errors.org}
+            />
+          </div>
+
+          <div className="mt-6 flex justify-end gap-3 pt-4 border-t border-gray-100">
+            <Button
+              variant="secondary"
+              type="button"
+              onClick={() => setEditProfileOpen(false)}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              type="submit"
+              disabled={!formik.isValid || !formik.dirty}
+            >
+              Save Changes
+            </Button>
+          </div>
+        </form>
       </Modal>
     </>
   );

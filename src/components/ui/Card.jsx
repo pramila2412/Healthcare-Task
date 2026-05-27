@@ -1,15 +1,11 @@
 import { cn } from "../../utils/cn";
 
+import { Card as MuiCard } from "@mui/material";
+
 export function Card({ className, children, ...props }) {
   return (
-    <div
-      className={cn(
-        "rounded-lg bg-white border border-gray-200 shadow-sm transition-all duration-300",
-        className
-      )}
-      {...props}
-    >
+    <MuiCard className={className} {...props}>
       {children}
-    </div>
+    </MuiCard>
   );
 }

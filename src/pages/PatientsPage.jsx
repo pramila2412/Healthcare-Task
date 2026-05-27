@@ -1,9 +1,14 @@
 import { useState } from "react";
+import { useFormik } from "formik";
+import * as Yup from "yup";
 import { Card } from "../components/ui/Card";
 import { Table } from "../components/ui/Table";
 import { Badge } from "../components/ui/Badge";
 import { Modal } from "../components/ui/Modal";
+import { Select } from "../components/ui/Select";
 import { Breadcrumb } from "../components/ui/Breadcrumb";
+import { Input } from "../components/ui/Input";
+import { Button } from "../components/ui/Button";
 import { Search, Plus, User, Phone, Calendar, Heart } from "lucide-react";
 import dummyData from "../data/dummy.json";
 
@@ -58,6 +63,54 @@ export function PatientsPage() {
   const [patients, setPatients] = useState(dummyData.recentPatients);
   const [search, setSearch] = useState("");
   const [selectedPatient, setSelectedPatient] = useState(null);
+  const [isUpdatingVitals, setIsUpdatingVitals] = useState(false);
+
+  const vitalsFormik = useFormik({
+    initialValues: {
+      bp: selectedPatient?.vitals?.bp || '',
+      heartRate: selectedPatient?.vitals?.heartRate || '',
+      temp: selectedPatient?.vitals?.temp || '',
+    },
+    validationSchema: Yup.object({
+      bp: Yup.string().required("BP is required"),
+      heartRate: Yup.string().required("Heart Rate is required"),
+      temp: Yup.string().required("Temperature is required"),
+    }),
+    enableReinitialize: true,
+    onSubmit: (values, { resetForm }) => {
+      setSelectedPatient(prev => ({ ...prev, vitals: values }));
+      setPatients(prev => prev.map(p => 
+        p.id === selectedPatient.id ? { ...p, vitals: values } : p
+      ));
+      setIsUpdatingVitals(false);
+      resetForm();
+    },
+  });
+
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const addPatientFormik = useFormik({
+    initialValues: {
+      name: '',
+      condition: '',
+      status: 'Stable',
+      lastConsultation: new Date().toISOString().split('T')[0],
+    },
+    validationSchema: Yup.object({
+      name: Yup.string().required("Name is required"),
+      condition: Yup.string().required("Condition is required"),
+      status: Yup.string().required("Status is required"),
+      lastConsultation: Yup.string().required("Date is required"),
+    }),
+    onSubmit: (values, { resetForm }) => {
+      const patientToAdd = {
+        ...values,
+        id: `P${Math.floor(Math.random() * 1000)}`
+      };
+      setPatients([patientToAdd, ...patients]);
+      setIsAddModalOpen(false);
+      resetForm();
+    },
+  });
 
   const filtered = patients.filter(
     (p) =>
@@ -76,10 +129,10 @@ export function PatientsPage() {
             Active monitoring and history for your patients
           </p>
         </div>
-        <button className="bg-brand-500 text-white px-5 py-2.5 rounded-lg text-sm font-bold flex items-center gap-2 hover:bg-orange-600 transition-all cursor-pointer shadow-sm">
+        <Button onClick={() => setIsAddModalOpen(true)} className="gap-2">
           <Plus className="w-4 h-4" />
           Add New Patient
-        </button>
+        </Button>
       </div>
 
       <Card className="overflow-hidden bg-white border border-gray-200">
@@ -117,7 +170,10 @@ export function PatientsPage() {
 
       <Modal
         isOpen={!!selectedPatient}
-        onClose={() => setSelectedPatient(null)}
+        onClose={() => {
+          setSelectedPatient(null);
+          setIsUpdatingVitals(false);
+        }}
         title="Patient Record"
         size="md"
       >
@@ -140,7 +196,7 @@ export function PatientsPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="p-4 rounded-lg bg-gray-50 border border-gray-200">
                 <div className="flex items-center gap-2 mb-2 text-gray-400">
                   <Heart className="w-4 h-4 text-red-500" />
@@ -157,19 +213,138 @@ export function PatientsPage() {
               </div>
             </div>
 
+            {selectedPatient.vitals && (
+              <div className="p-4 rounded-lg bg-blue-50/50 border border-blue-100">
+                <h4 className="text-[10px] font-black text-blue-500 uppercase tracking-widest mb-3">Current Vitals</h4>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <p className="text-[10px] text-gray-500 font-bold uppercase">Blood Pressure</p>
+                    <p className="text-sm font-black text-gray-800">{selectedPatient.vitals.bp}</p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] text-gray-500 font-bold uppercase">Heart Rate</p>
+                    <p className="text-sm font-black text-gray-800">{selectedPatient.vitals.heartRate} bpm</p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] text-gray-500 font-bold uppercase">Temperature</p>
+                    <p className="text-sm font-black text-gray-800">{selectedPatient.vitals.temp} °F</p>
+                  </div>
+                </div>
+              </div>
+            )}
+
             <div className="space-y-3">
               <h4 className="text-xs font-black text-gray-400 uppercase tracking-widest px-1">Quick Actions</h4>
-              <div className="grid grid-cols-2 gap-3">
-                <button className="flex items-center gap-2 px-4 py-3 rounded-lg bg-brand-500/10 text-brand-500 text-xs font-bold hover:bg-brand-500/20 transition-colors">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button 
+                  onClick={() => window.location.href = 'tel:+919876543210'}
+                  className="flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-brand-500/10 text-brand-500 text-xs font-bold hover:bg-brand-500/20 transition-colors cursor-pointer">
                   <Phone className="w-4 h-4" /> Call Patient
                 </button>
-                <button className="flex items-center gap-2 px-4 py-3 rounded-lg bg-blue-50 text-blue-600 text-xs font-bold hover:bg-blue-100 transition-colors">
-                  <User className="w-4 h-4" /> Update Vitals
+                <button 
+                  onClick={() => {
+                    setIsUpdatingVitals(!isUpdatingVitals);
+                  }}
+                  className="flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-blue-50 text-blue-600 text-xs font-bold hover:bg-blue-100 transition-colors cursor-pointer">
+                  <User className="w-4 h-4" /> {isUpdatingVitals ? "Cancel Update" : "Update Vitals"}
                 </button>
               </div>
+
+              {isUpdatingVitals && (
+                <form onSubmit={vitalsFormik.handleSubmit} className="mt-4 p-4 bg-gray-50 rounded-lg border border-gray-200 space-y-3">
+                  <h5 className="text-sm font-bold text-gray-800">Enter New Vitals</h5>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <Input 
+                      placeholder="e.g. 120/80" 
+                      label="BP" 
+                      name="bp"
+                      value={vitalsFormik.values.bp}
+                      onChange={vitalsFormik.handleChange}
+                      onBlur={vitalsFormik.handleBlur}
+                      error={vitalsFormik.touched.bp && vitalsFormik.errors.bp}
+                    />
+                    <Input 
+                      placeholder="e.g. 72" 
+                      label="Heart Rate" 
+                      name="heartRate"
+                      value={vitalsFormik.values.heartRate}
+                      onChange={vitalsFormik.handleChange}
+                      onBlur={vitalsFormik.handleBlur}
+                      error={vitalsFormik.touched.heartRate && vitalsFormik.errors.heartRate}
+                    />
+                    <Input 
+                      placeholder="e.g. 98.6" 
+                      label="Temp (°F)" 
+                      name="temp"
+                      value={vitalsFormik.values.temp}
+                      onChange={vitalsFormik.handleChange}
+                      onBlur={vitalsFormik.handleBlur}
+                      error={vitalsFormik.touched.temp && vitalsFormik.errors.temp}
+                    />
+                  </div>
+                  <div className="flex justify-end pt-2">
+                    <Button type="submit" size="sm" disabled={!vitalsFormik.isValid || !vitalsFormik.dirty}>Save Vitals</Button>
+                  </div>
+                </form>
+              )}
             </div>
           </div>
         )}
+      </Modal>
+
+      <Modal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        title="Add New Patient"
+        size="md"
+      >
+        <form onSubmit={addPatientFormik.handleSubmit} className="space-y-4">
+          <Input 
+            label="Patient Name" 
+            name="name"
+            placeholder="Enter patient name" 
+            value={addPatientFormik.values.name}
+            onChange={addPatientFormik.handleChange}
+            onBlur={addPatientFormik.handleBlur}
+            error={addPatientFormik.touched.name && addPatientFormik.errors.name}
+          />
+          <Input 
+            label="Condition" 
+            name="condition"
+            placeholder="e.g. High Blood Pressure" 
+            value={addPatientFormik.values.condition}
+            onChange={addPatientFormik.handleChange}
+            onBlur={addPatientFormik.handleBlur}
+            error={addPatientFormik.touched.condition && addPatientFormik.errors.condition}
+          />
+          <div className="space-y-1.5">
+            <label className="block text-sm font-medium text-gray-700">Status</label>
+            <Select 
+              value={addPatientFormik.values.status}
+              onChange={(val) => addPatientFormik.setFieldValue("status", val)}
+              options={[
+                { value: "Stable", label: "Stable" },
+                { value: "Active", label: "Active" },
+                { value: "In Treatment", label: "In Treatment" },
+                { value: "Critical", label: "Critical" },
+              ]}
+            />
+          </div>
+          <Input 
+            type="date"
+            label="Initial Consultation Date"
+            name="lastConsultation"
+            value={addPatientFormik.values.lastConsultation}
+            onChange={addPatientFormik.handleChange}
+            onBlur={addPatientFormik.handleBlur}
+            error={addPatientFormik.touched.lastConsultation && addPatientFormik.errors.lastConsultation}
+            InputLabelProps={{ shrink: true }}
+          />
+          <div className="flex justify-end gap-3 mt-6">
+            <Button variant="ghost" onClick={() => setIsAddModalOpen(false)}>Cancel</Button>
+            <Button type="submit" disabled={!addPatientFormik.isValid || !addPatientFormik.dirty}>Add Patient</Button>
+          </div>
+        </form>
       </Modal>
     </div>
   );

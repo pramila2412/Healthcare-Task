@@ -13,6 +13,7 @@ function* handleFetchUser(action) {
     }
 
     const user = yield call([response, 'json']);
+    user.name = 'Anuradha D.';
     yield put(fetchUserSuccess(user));
   } catch (error) {
     yield put(fetchUserFailure(error.message || 'Failed to load user data.'));
